@@ -1,0 +1,27 @@
+{
+  "key_file": "path to a file holding the Mistral API key (default ~/.mistral.key)",
+  "owner": "Your first name",
+  "place": "Your city, Country",
+  "allow": [
+    "last 10 digits of numbers that get the full assistant"
+  ],
+  "screen_unknown": true,
+  "answer_after_s": 2.0,
+  "stt_model": "voxtral-mini-transcribe-3",
+  "chat_model": "deepseek-v4-1-flash-1017",
+  "fallback_model": "mistral-small-latest",
+  "voices": {
+    "en": [
+      "en_GB-jenny_dioco-medium",
+      null
+    ],
+    "kn": [
+      "kn_IN-google-medium",
+      0
+    ]
+  },
+  "audio_in": "CABLE-A Output",
+  "audio_out": "CABLE-B Input",
+  "max_call_s": 900,
+  "silence_hangup_s": 120
+}

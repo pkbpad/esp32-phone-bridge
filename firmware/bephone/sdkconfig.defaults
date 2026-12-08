@@ -1,0 +1,67 @@
+# bephone assistant firmware for the original ESP32 (4 MB flash, no PSRAM)
+
+# Bluetooth Classic only, hands-free client
+CONFIG_BT_ENABLED=y
+CONFIG_BT_BLE_ENABLED=n
+CONFIG_BTDM_CTRL_MODE_BR_EDR_ONLY=y
+CONFIG_BTDM_CTRL_BR_EDR_MAX_SYNC_CONN=1
+CONFIG_BT_BLUEDROID_ENABLED=y
+CONFIG_BT_CLASSIC_ENABLED=y
+CONFIG_BT_HFP_ENABLE=y
+CONFIG_BT_HFP_CLIENT_ENABLE=y
+CONFIG_BT_PBAC_ENABLED=n
+
+# Call audio comes to the firmware as plain samples: the Bluetooth stack does the wideband coding
+CONFIG_BTDM_CTRL_BR_EDR_SCO_DATA_PATH_HCI=y
+CONFIG_BT_HFP_AUDIO_DATA_PATH_HCI=y
+CONFIG_BT_HFP_USE_EXTERNAL_CODEC=n
+CONFIG_BT_HFP_WBS_ENABLE=y
+
+# HTTPS to Mistral: free the big TLS buffers between records.
+# Session tickets must stay OFF with dynamic buffers: ESP-IDF 5.5.2 frees the buffers by handshake step
+# number (mbedtls/port/dynamic/esp_ssl_cli.c), a resumed handshake skips steps, and the heap gets
+# corrupted a moment after the reconnect (seen 2026-12-08, on a call and with the 'stress' command).
+# (custom allocator: net.c lends TLS one reserved block for its large buffers)
+CONFIG_MBEDTLS_CUSTOM_MEM_ALLOC=y
+CONFIG_MBEDTLS_DYNAMIC_BUFFER=y
+CONFIG_MBEDTLS_DYNAMIC_FREE_CONFIG_DATA=y
+CONFIG_ESP_TLS_CLIENT_SESSION_TICKETS=n
+
+CONFIG_MBEDTLS_SSL_KEEP_PEER_CERTIFICATE=n
+
+# Memory is the tight resource (no PSRAM): one phone, small Wi-Fi buffers, nothing unused
+CONFIG_BT_HFP_AG_ENABLE=n
+# (two Bluetooth link slots stay: with one, the board cannot call out to the phone, "Conn Limit Exceeded")
+CONFIG_BT_ACL_CONNECTIONS=2
+CONFIG_BTDM_CTRL_BR_EDR_MAX_ACL_CONN=2
+CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=4
+# (6 received packets waiting at most: the TCP window is only 4 packets, and on call 3 the packets
+#  waiting while the voice decoder was held took free memory down to 4.8 KB)
+CONFIG_ESP_WIFI_DYNAMIC_RX_BUFFER_NUM=6
+CONFIG_ESP_WIFI_DYNAMIC_TX_BUFFER_NUM=8
+CONFIG_ESP_WIFI_AMPDU_RX_ENABLED=n
+CONFIG_ESP_WIFI_AMPDU_TX_ENABLED=n
+CONFIG_ESP_WIFI_SOFTAP_SUPPORT=n
+CONFIG_LWIP_MAX_SOCKETS=4
+
+# Wi-Fi shares the radio with the call, so packets get lost: let the server resend only what is missing
+CONFIG_LWIP_TCP_SACK_OUT=y
+
+# Release build: optimised for size (small code also runs faster from this chip's flash cache), and a
+# quiet serial log. Only warnings and errors are on by default; main.c turns the firmware's own event
+# lines (calls, self-test) back on. The Bluetooth stack's routine warnings are left out altogether.
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+CONFIG_COMPILER_OPTIMIZATION_ASSERTIONS_SILENT=y
+CONFIG_BOOTLOADER_LOG_LEVEL_WARN=y
+CONFIG_LOG_DEFAULT_LEVEL_WARN=y
+CONFIG_LOG_MAXIMUM_LEVEL_INFO=y
+CONFIG_BT_LOG_HCI_TRACE_LEVEL_ERROR=y
+CONFIG_BT_LOG_BTM_TRACE_LEVEL_ERROR=y
+CONFIG_BT_LOG_APPL_TRACE_LEVEL_ERROR=y
+CONFIG_BT_LOG_RFCOMM_TRACE_LEVEL_ERROR=y
+CONFIG_BT_LOG_SDP_TRACE_LEVEL_ERROR=y
+
+# 4 MB flash, one 3 MB app partition (see partitions.csv)
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
