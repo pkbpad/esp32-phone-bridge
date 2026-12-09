@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 NUMBER = re.compile(r"(?<![\(\d.])\+?\d[\d\- ]{7,}\d")
 # a secret typed as a console command is echoed by the board: it must not reach the screen or the log
-SECRET = re.compile(r"(\bset\s+(?:tg_token|tg_chat|api_key|wifi_pass|allow)\s+)\S.*|\b\d{6,}:[A-Za-z0-9_-]{30,}")
+SECRET = re.compile(r"(\bset\s+(?:tg_token|tg_chat|api_key|wifi_pass2?|allow)\s+)\S.*|\b\d{6,}:[A-Za-z0-9_-]{30,}")
 
 
 def mask(m):

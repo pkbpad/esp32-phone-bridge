@@ -9,6 +9,8 @@
 typedef struct {
     char wifi_ssid[33];
     char wifi_pass[65];
+    char wifi_ssid2[33];     /* a second network, used when the first cannot be reached (may be empty) */
+    char wifi_pass2[65];
     char api_key[80];
     char owner[32];
     char place[48];
@@ -33,6 +35,7 @@ void cfg_register_commands(void);
 /* ---------------------------------------------------------------- Wi-Fi and HTTPS (net.c) */
 void net_start(void);
 bool net_wifi_up(void);
+const char *net_wifi_name(void);         /* the network in use, or being tried */
 
 void http_use(const char *host);         /* another server (a string constant), or NULL for Mistral again */
 bool http_connect(void);                 /* opens (or keeps) the connection to api.mistral.ai */

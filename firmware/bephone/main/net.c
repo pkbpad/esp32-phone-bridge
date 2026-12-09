@@ -38,7 +38,29 @@ static const char *s_host = MISTRAL;
 
 static EventGroupHandle_t s_ev;
 
-/* ------------------------------------------------------------------ Wi-Fi */
+/* ------------------------------------------------------------------ Wi-Fi
+ * Up to two networks: the first is tried, and after WIFI_TRIES failed attempts in a row the other one
+ * (if set), back and forth until one works. A network that was working is retried first after a drop. */
+#define WIFI_TRIES 3
+static int s_net;                      /* 0 = wifi_ssid, 1 = wifi_ssid2 */
+static int s_fails;
+
+static const char *net_ssid(int i)
+{
+    return i ? g_cfg.wifi_ssid2 : g_cfg.wifi_ssid;
+}
+
+static void wifi_use(int i)
+{
+    static wifi_config_t wc;
+    memset(&wc, 0, sizeof wc);
+    strlcpy((char *)wc.sta.ssid, net_ssid(i), sizeof wc.sta.ssid);
+    strlcpy((char *)wc.sta.password, i ? g_cfg.wifi_pass2 : g_cfg.wifi_pass, sizeof wc.sta.password);
+    esp_wifi_set_config(WIFI_IF_STA, &wc);
+    s_net = i;
+    s_fails = 0;
+}
+
 static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
 {
     if (base == WIFI_EVENT && id == WIFI_EVENT_STA_START) {
@@ -46,12 +68,23 @@ static void on_event(void *arg, esp_event_base_t base, int32_t id, void *data)
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
         wifi_event_sta_disconnected_t *d = data;
         xEventGroupClearBits(s_ev, WIFI_UP);
-        ESP_LOGW(TAG, "wifi disconnected (reason %d), retrying", d->reason);
+        if (++s_fails >= WIFI_TRIES && g_cfg.wifi_ssid2[0]) {
+            wifi_use(!s_net);
+            ESP_LOGW(TAG, "wifi: trying %s", net_ssid(s_net));
+        } else if (s_fails == 1) {
+            ESP_LOGW(TAG, "wifi disconnected from %s (reason %d), retrying", net_ssid(s_net), d->reason);
+        }
         esp_wifi_connect();
     } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
-        ESP_LOGI(TAG, "wifi connected");
+        s_fails = 0;
+        ESP_LOGI(TAG, "wifi connected to %s", net_ssid(s_net));
         xEventGroupSetBits(s_ev, WIFI_UP);
     }
+}
+
+const char *net_wifi_name(void)
+{
+    return net_ssid(s_net);
 }
 
 bool net_wifi_up(void)
@@ -109,12 +142,9 @@ void net_start(void)
     ESP_ERROR_CHECK(esp_wifi_init(&init));
     ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, on_event, NULL));
     ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, on_event, NULL));
-    wifi_config_t wc = {0};
-    strlcpy((char *)wc.sta.ssid, g_cfg.wifi_ssid, sizeof wc.sta.ssid);
-    strlcpy((char *)wc.sta.password, g_cfg.wifi_pass, sizeof wc.sta.password);
     ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
-    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wc));
+    wifi_use(0);
     ESP_ERROR_CHECK(esp_wifi_start());
     esp_wifi_set_ps(WIFI_PS_MIN_MODEM);      /* needed for Wi-Fi and Bluetooth to share the radio */
 

@@ -27,6 +27,8 @@ typedef struct {
 static const item_t ITEMS[] = {
     {"wifi_ssid",  g_cfg.wifi_ssid,  sizeof g_cfg.wifi_ssid,  false, ""},
     {"wifi_pass",  g_cfg.wifi_pass,  sizeof g_cfg.wifi_pass,  true,  ""},
+    {"wifi_ssid2", g_cfg.wifi_ssid2, sizeof g_cfg.wifi_ssid2, false, ""},
+    {"wifi_pass2", g_cfg.wifi_pass2, sizeof g_cfg.wifi_pass2, true,  ""},
     {"api_key",    g_cfg.api_key,    sizeof g_cfg.api_key,    true,  ""},
     {"owner",      g_cfg.owner,      sizeof g_cfg.owner,      false, "the owner"},
     {"place",      g_cfg.place,      sizeof g_cfg.place,      false, "India"},

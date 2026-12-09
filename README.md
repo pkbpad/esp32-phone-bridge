@@ -95,6 +95,10 @@ pip install pyserial
 python tools/provision.py --port COM13 --ssid "YourWiFi" --password "YourWiFiPassword"
 ```
 
+A second network is optional (add `--ssid2 "OtherWiFi" --password2 "..."`). The board tries the
+first network; after three failed attempts in a row it switches to the other one, back and forth until
+one connects.
+
 For Telegram reports, set the two environment variables and send only those:
 
 ```sh
@@ -138,6 +142,7 @@ Use `set autoanswer 0` and `restart` to stop it, or `auto on|off` to change it o
 | `tg_token`, `tg_chat` | empty | Telegram bot token and chat ID (secret) |
 | `tg_number` | 0 | 1 = the report shows the caller's whole number, 0 = only its last 4 digits |
 | `wifi_ssid`, `wifi_pass`, `api_key` | empty | Wi-Fi and the Mistral key (secret) |
+| `wifi_ssid2`, `wifi_pass2` | empty | A second Wi-Fi network, used when the first can't be reached |
 
 ## Repository layout
 

@@ -1703,9 +1703,9 @@ static int cmd_status(int argc, char **argv)
     struct tm tm;
     localtime_r(&now, &tm);
     strftime(when, sizeof when, "%d %b %Y %H:%M", &tm);
-    printf("wifi %s, phone %s, auto-answer %s (after %d rings), telegram %s, clock %s; "
+    printf("wifi %s (%s), phone %s, auto-answer %s (after %d rings), telegram %s, clock %s; "
            "memory free %u, lowest %u, stack unused %u\n",
-           net_wifi_up() ? "up" : "down", s_link ? "linked" : "not linked", s_armed ? "on" : "off", (int)g_cfg.rings,
+           net_wifi_up() ? "up" : "down", net_wifi_name(), s_link ? "linked" : "not linked", s_armed ? "on" : "off", (int)g_cfg.rings,
            tg_ready() ? "set" : "not set", when, (unsigned)esp_get_free_heap_size(),
            (unsigned)esp_get_minimum_free_heap_size(), (unsigned)(s_task ? uxTaskGetStackHighWaterMark(s_task) : 0));
     return 0;

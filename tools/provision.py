@@ -33,6 +33,8 @@ def main():
     ap.add_argument("--port", default="COM13")
     ap.add_argument("--ssid")
     ap.add_argument("--password")
+    ap.add_argument("--ssid2", help="a second Wi-Fi network, used when the first cannot be reached")
+    ap.add_argument("--password2")
     ap.add_argument("--no-restart", action="store_true")
     ap.add_argument("--telegram", action="store_true",
                     help="store only the Telegram bot token and chat, taken from the environment "
@@ -61,6 +63,8 @@ def main():
         settings = [("api_key", key), ("owner", conf["owner"]), ("place", conf["place"])]
         if a.ssid is not None:
             settings += [("wifi_ssid", a.ssid), ("wifi_pass", a.password or "")]
+        if a.ssid2 is not None:
+            settings += [("wifi_ssid2", a.ssid2), ("wifi_pass2", a.password2 or "")]
         if allow:
             settings.append(("allow", allow))
 
